@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [develop, master, 'feature/**']
+  pull_request:
+    branches: [develop, master]
+
+jobs:
+  build-test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Build and test (Linux, macOS)
+        if: runner.os != 'Windows'
+        run: ./ci.sh
+      - name: Build and test (Windows)
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: ci.bat
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hello-${{ matrix.os }}
+          path: dist/
